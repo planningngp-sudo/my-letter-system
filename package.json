@@ -1,0 +1,13 @@
+{
+  "name": "letter-management-system",
+  "version": "1.0.0",
+  "description": "OCR & AI Correspondence Metadata Extractor for Construction Companies",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "pdf-parse": "^2.4.5",
+    "@napi-rs/canvas": "^0.1.44"
+  }
+}
