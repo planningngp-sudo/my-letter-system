@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Letter Correspondence Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0a0b10;
+      --bg-card: rgba(18, 20, 32, 0.65);
+      --bg-card-hover: rgba(26, 29, 46, 0.8);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-focus: rgba(0, 242, 254, 0.5);
+      --primary: #8a2be2;
+      --primary-glow: rgba(138, 43, 226, 0.4);
+      --accent: #00f2fe;
+      --accent-glow: rgba(0, 242, 254, 0.3);
+      --success: #00e676;
+      --warning: #ffb300;
+      --error: #ff1744;
+      --text-main: #f1f3f9;
+      --text-muted: #8b9bb4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(138, 43, 226, 0.15) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(0, 242, 254, 0.1) 0px, transparent 50%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding: 2rem;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    @media (min-width: 1024px) {
+      .container.sidebar-open {
+        grid-template-columns: 380px 1fr;
+      }
+    }
+
+    header {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .logo-container h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #fff 0%, var(--accent) 50%, var(--primary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+
+    .logo-container p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-top: 4px;
+    }
+
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      padding: 8px 16px;
+      border-radius: 30px;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .status-indicator {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--warning);
+      box-shadow: 0 0 10px var(--warning);
+    }
+
+    .status-indicator.connected {
+      background: var(--success);
+      box-shadow: 0 0 10px var(--success);
+    }
+
+    .status-indicator.error {
+      background: var(--error);
+      box-shadow: 0 0 10px var(--error);
+    }
+
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 2rem;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .card:hover {
+      border-color: rgba(255, 255, 255, 0.15);
+      background: var(--bg-card-hover);
+    }
+
+    h2 {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #fff;
+    }
+
+    .form-group {
+      margin-bottom: 1.2rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input[type="text"], input[type="password"], textarea, select {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px 16px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: all 0.2s;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 10px var(--accent-glow);
+      background: rgba(0, 0, 0, 0.4);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      background: linear-gradient(135deg, var(--primary) 0%, #a855f7 100%);
+      color: #fff;
+      border: none;
+      padding: 14px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 15px var(--primary-glow);
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(138, 43, 226, 0.6);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      box-shadow: none;
+      margin-top: 0.8rem;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      box-shadow: none;
+      transform: none;
+      border-color: var(--text-muted);
+    }
+
+    /* Main Area Panels */
+    .main-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    /* Upload Zone */
+    .upload-zone {
+      border: 2px dashed rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      padding: 2rem;
+      text-align: center;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.01);
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 180px;
+    }
+
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: var(--accent);
+      background: rgba(0, 242, 254, 0.03);
+      box-shadow: inset 0 0 20px rgba(0, 242, 254, 0.05);
+    }
+
+    .upload-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      display: inline-block;
+      transition: transform 0.3s ease;
+      color: var(--accent);
+    }
+
+    .upload-zone:hover .upload-icon {
+      transform: translateY(-5px) scale(1.05);
+    }
+
+    .upload-zone p {
+      font-size: 1.1rem;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .upload-zone span {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    #file-input {
+      display: none;
+    }
+
+    /* Terminal Console */
+    .terminal {
+      background: #050608;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 15px;
+      padding: 1.2rem;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      max-height: 250px;
+      overflow-y: auto;
+      color: #9cdcfe;
+      box-shadow: inset 0 4px 20px rgba(0,0,0,0.8);
+    }
+
+    .terminal-header {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      font-size: 0.8rem;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      padding-bottom: 6px;
+    }
+
+    .terminal-line {
+      margin-bottom: 6px;
+      word-break: break-all;
+    }
+
+    .line-info { color: #8b9bb4; }
+    .line-success { color: var(--success); font-weight: bold; }
+    .line-warning { color: var(--warning); }
+    .line-error { color: var(--error); font-weight: bold; }
+
+    /* Results Dashboard */
+    .results-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.2rem;
+    }
+
+    @media (min-width: 640px) {
+      .results-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .results-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .result-item {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 14px 18px;
+    }
+
+    .result-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .result-value {
+      font-size: 1rem;
+      font-weight: 500;
+      color: #fff;
+      min-height: 24px;
+      word-break: break-word;
+    }
+
+    .result-value a {
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px dashed var(--accent);
+    }
+
+    .result-value a:hover {
+      color: #fff;
+      border-bottom-style: solid;
+    }
+
+    .badge-status {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .status-pending {
+      background: rgba(255, 179, 0, 0.15);
+      color: var(--warning);
+      border: 1px solid rgba(255, 179, 0, 0.3);
+    }
+
+    .status-closed {
+      background: rgba(0, 230, 118, 0.15);
+      color: var(--success);
+      border: 1px solid rgba(0, 230, 118, 0.3);
+    }
+
+    /* JSON tab view */
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 8px;
+    }
+
+    .tab {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 500;
+      padding: 6px 12px;
+      transition: all 0.2s;
+      border-radius: 6px;
+    }
+
+    .tab.active {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.05);
+      font-weight: 600;
+    }
+
+    .json-pre {
+      background: #050608;
+      border-radius: 12px;
+      padding: 1.5rem;
+      color: #b5cea8;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.85rem;
+      overflow-x: auto;
+      max-height: 500px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Progress overlay */
+    .progress-bar-container {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 2px;
+      margin-top: 1.5rem;
+      overflow: hidden;
+      display: none;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
+      transition: width 0.3s;
+    }
+
+    /* Google Sheet Preview Table Styling */
+    .card-header-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.2rem;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.85rem;
+    }
+
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .sheets-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    .sheets-table th, .sheets-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+      white-space: nowrap;
+    }
+
+    .sheets-table th {
+      background: rgba(255, 255, 255, 0.04);
+      color: #fff;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.5px;
+    }
+
+    .sheets-table tbody tr {
+      transition: background-color 0.2s;
+    }
+
+    .sheets-table tbody tr:hover {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .table-empty {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 2rem !important;
+      font-style: italic;
+    }
+
+    .badge-status {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .badge-pending {
+      background: rgba(245, 158, 11, 0.15);
+      color: #f59e0b;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .badge-closed {
+      background: rgba(16, 185, 129, 0.15);
+      color: #10b981;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .badge-noted {
+      background: rgba(59, 130, 246, 0.15);
+      color: #3b82f6;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .sheets-table a {
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px dashed var(--accent);
+    }
+
+    .sheets-table a:hover {
+      color: #fff;
+      border-bottom-style: solid;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    
+    #refresh-sheet-btn.loading {
+      animation: spin 1s linear infinite;
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    /* Sidebar Compact & Sticky Layout */
+    .sidebar {
+      display: none;
+      padding: 1.2rem;
+      border-radius: 16px;
+    }
+    .sidebar-open .sidebar {
+      display: block;
+    }
+    .sidebar h2 {
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+    }
+    .sidebar .form-group {
+      margin-bottom: 0.8rem;
+    }
+    .sidebar label {
+      font-size: 0.75rem;
+      margin-bottom: 4px;
+      letter-spacing: 0.3px;
+    }
+    .sidebar input[type="text"], 
+    .sidebar input[type="password"], 
+    .sidebar textarea {
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      border-radius: 8px;
+    }
+    .sidebar textarea {
+      min-height: 50px;
+    }
+    .sidebar .btn {
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      border-radius: 8px;
+    }
+
+    @media (min-width: 1024px) {
+      aside.card.sidebar {
+        position: sticky;
+        top: 2rem;
+        max-height: calc(100vh - 4rem);
+        overflow-y: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    
+    <header>
+      <div class="logo-container">
+        <h1>Letter Correspondence System</h1>
+        <p>OCR & AI Correspondence Metadata Extractor for Construction Companies</p>
+      </div>
+      <div style="display: flex; gap: 12px; align-items: center;">
+        <button class="btn btn-secondary btn-sm" id="toggle-config-btn" style="margin-top: 0; background: rgba(138, 43, 226, 0.15); border-color: rgba(138, 43, 226, 0.4); color: #fff;">⚙️ System Config</button>
+        <div class="status-badge">
+          <div id="conn-indicator" class="status-indicator"></div>
+          <span id="conn-text">Checking API credentials...</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sidebar Configuration -->
+    <aside class="card sidebar">
+      <h2>⚙️ System Config</h2>
+      <form id="config-form">
+        <div class="form-group">
+          <label for="openAiApiKey">OpenAI API Key</label>
+          <input type="password" id="openAiApiKey" required placeholder="sk-proj-...">
+        </div>
+        
+        <div class="form-group">
+          <label for="googleEmail">Service Account Email</label>
+          <input type="text" id="googleEmail" required placeholder="xxx@xxx.iam.gserviceaccount.com">
+        </div>
+
+        <div class="form-group">
+          <label for="googlePrivateKey">Service Account Private Key</label>
+          <textarea id="googlePrivateKey" required placeholder="-----BEGIN PRIVATE KEY-----\n..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="googleSheetId">Google Sheet ID</label>
+          <input type="text" id="googleSheetId" required placeholder="Enter Sheet ID">
+        </div>
+
+        <div class="form-group">
+          <label for="googleDriveFolderId">Drive Folder ID (Optional)</label>
+          <input type="text" id="googleDriveFolderId" placeholder="Root if left blank">
+        </div>
+
+        <div class="form-group">
+          <label for="googleAppsScriptUrl">Apps Script Web App URL (Optional)</label>
+          <input type="text" id="googleAppsScriptUrl" placeholder="Paste Apps Script Web App URL">
+        </div>
+
+        <div class="form-group">
+          <label for="ourCompany">Our Company Name</label>
+          <input type="text" id="ourCompany" required placeholder="AICPL">
+        </div>
+
+        <div style="border-top: 1px solid var(--border-color); margin-top: 1.5rem; padding-top: 1rem;">
+          <h3 style="font-size: 1rem; margin-bottom: 0.8rem; color: #fff; display: flex; align-items: center; gap: 8px;">📁 Project Routing Mapping</h3>
+          <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.8rem;">Route letters to different sheets and folders based on extracted project names.</p>
+          
+          <div id="project-list-container" style="display: flex; flex-direction: column; gap: 8px; max-height: 250px; overflow-y: auto; margin-bottom: 1rem;">
+            <!-- Dynamic project items list -->
+          </div>
+          
+          <button type="button" class="btn btn-secondary btn-sm" id="add-project-btn" style="width: 100%; margin-top: 0; margin-bottom: 1.2rem;">➕ Add Project Route</button>
+        </div>
+
+        <button type="submit" class="btn" id="save-config-btn">Save & Verify Config</button>
+      </form>
+      <button class="btn btn-secondary" id="view-sheet-btn">Open Google Sheet</button>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-panel">
+      
+      <!-- Upload Card -->
+      <section class="card">
+        <h2>✉️ Parse New Letter</h2>
+        <div class="upload-zone" id="drop-zone">
+          <span class="upload-icon">📥</span>
+          <p>Drag and drop letter here or click to browse</p>
+          <span>Accepts: PDF, Scanned PDF, JPG, PNG, DOCX</span>
+          <input type="file" id="file-input" accept=".pdf,.docx,.jpg,.jpeg,.png">
+        </div>
+
+        <div class="progress-bar-container" id="progress-container">
+          <div class="progress-bar-fill" id="progress-bar"></div>
+        </div>
+      </section>
+
+      <!-- Terminal Logs -->
+      <section class="card">
+        <div class="terminal-header">
+          <span>⚙️ Live Execution Terminal</span>
+          <span id="log-time">Ready</span>
+        </div>
+        <div class="terminal" id="terminal-console">
+          <div class="terminal-line line-info">System idle. Awaiting document upload...</div>
+        </div>
+      </section>
+
+      <!-- Result Data Display -->
+      <section class="card">
+        <div class="tabs">
+          <button class="tab active" id="tab-visual">Visual Preview</button>
+          <button class="tab" id="tab-json">Raw JSON</button>
+        </div>
+
+        <!-- Visual Preview Grid -->
+        <div class="results-grid" id="panel-visual">
+          <div class="result-item">
+            <div class="result-label">Timestamp</div>
+            <div class="result-value" id="res-timestamp">-</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Date of Letter</div>
+            <div class="result-value" id="res-date_of_letter">-</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Reference No.</div>
+            <div class="result-value" id="res-reference_no">-</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Letter From</div>
+            <div class="result-value" id="res-letter_from">-</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Letter To</div>
+            <div class="result-value" id="res-letter_to">-</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Subject</div>
+            <div class="result-value" id="res-subject">-</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Project Name</div>
+            <div class="result-value" id="res-project_name">-</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Department</div>
+            <div class="result-value" id="res-department">-</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Letter Type</div>
+            <div class="result-value" id="res-letter_type">-</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Transmission Mode</div>
+            <div class="result-value" id="res-mode">-</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Received / Sent By</div>
+            <div class="result-value" id="res-received_sent_by">-</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Reply Due</div>
+            <div class="result-value" id="res-reply_due">-</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Reply Reference No.</div>
+            <div class="result-value" id="res-reply_reference_no">-</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Status</div>
+            <div class="result-value" id="res-status">-</div>
+          </div>
+          <div class="result-item" style="grid-column: span 2;">
+            <div class="result-label">Letter Scan Copy Link</div>
+            <div class="result-value" id="res-letter_scan_copy">-</div>
+          </div>
+        </div>
+
+        <!-- Raw JSON Preview -->
+        <div class="hidden" id="panel-json">
+          <pre class="json-pre" id="json-output">// No data parsed yet</pre>
+        </div>
+      </section>
+
+
+
+    </main>
+  </div>
+
+  <script>
+    // Elements
+    const configForm = document.getElementById('config-form');
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('file-input');
+    const terminal = document.getElementById('terminal-console');
+    const logTime = document.getElementById('log-time');
+    const progressContainer = document.getElementById('progress-container');
+    const progressBar = document.getElementById('progress-bar');
+    const connIndicator = document.getElementById('conn-indicator');
+    const connText = document.getElementById('conn-text');
+    const viewSheetBtn = document.getElementById('view-sheet-btn');
+
+    // Toggle Config Sidebar
+    const toggleConfigBtn = document.getElementById('toggle-config-btn');
+    const containerEl = document.querySelector('.container');
+    toggleConfigBtn.addEventListener('click', () => {
+      containerEl.classList.toggle('sidebar-open');
+    });
+
+    // Visual Fields
+    const fields = [
+      'timestamp', 'date_of_letter', 'reference_no', 'letter_from', 
+      'letter_to', 'subject', 'project_name', 'department', 
+      'letter_type', 'mode', 'received_sent_by', 'reply_due', 
+      'reply_reference_no', 'status', 'letter_scan_copy'
+    ];
+
+    // Tab Switchers
+    const tabVisual = document.getElementById('tab-visual');
+    const tabJson = document.getElementById('tab-json');
+    const panelVisual = document.getElementById('panel-visual');
+    const panelJson = document.getElementById('panel-json');
+
+    tabVisual.addEventListener('click', () => {
+      tabVisual.classList.add('active');
+      tabJson.classList.remove('active');
+      panelVisual.classList.remove('hidden');
+      panelJson.classList.add('hidden');
+    });
+
+    tabJson.addEventListener('click', () => {
+      tabJson.classList.add('active');
+      tabVisual.classList.remove('active');
+      panelJson.classList.remove('hidden');
+      panelVisual.classList.add('hidden');
+    });
+
+    // Load initial config
+    async function loadConfig() {
+      try {
+        const res = await fetch('/api/config');
+        const config = await res.json();
+        
+        document.getElementById('openAiApiKey').value = config.openAiApiKey || '';
+        document.getElementById('googleEmail').value = config.googleEmail || '';
+        document.getElementById('googlePrivateKey').value = config.googlePrivateKey || '';
+        document.getElementById('googleSheetId').value = config.googleSheetId || '1SyNzz3C29XP4Hio1Cg0-tFoqojhoxw0DoFtrV0y7yTE';
+        document.getElementById('googleDriveFolderId').value = config.googleDriveFolderId || '';
+        document.getElementById('googleAppsScriptUrl').value = config.googleAppsScriptUrl || '';
+        document.getElementById('ourCompany').value = config.ourCompany || 'AICPL';
+
+        verifyConfig();
+        await loadProjectsConfig();
+      } catch (err) {
+        logToTerminal('Failed to load system config: ' + err.message, 'error');
+      }
+    }
+
+    // Verify config
+    async function verifyConfig() {
+      connIndicator.className = 'status-indicator';
+      connText.textContent = 'Verifying API credentials...';
+      
+      try {
+        const res = await fetch('/api/verify', { method: 'POST' });
+        const data = await res.json();
+        
+        if (data.success) {
+          connIndicator.className = 'status-indicator connected';
+          connText.textContent = 'APIs Connected';
+          logToTerminal('Credentials verified successfully: Connected to Sheets and OpenAI.', 'success');
+        } else {
+          connIndicator.className = 'status-indicator error';
+          connText.textContent = 'API Connection Error';
+          logToTerminal('API Key Verification failed: ' + data.message, 'error');
+        }
+      } catch (err) {
+        connIndicator.className = 'status-indicator error';
+        connText.textContent = 'Network Error';
+        logToTerminal('Verification error: ' + err.message, 'error');
+      }
+    }
+
+    // Save config
+    configForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        openAiApiKey: document.getElementById('openAiApiKey').value,
+        googleEmail: document.getElementById('googleEmail').value,
+        googlePrivateKey: document.getElementById('googlePrivateKey').value,
+        googleSheetId: document.getElementById('googleSheetId').value,
+        googleDriveFolderId: document.getElementById('googleDriveFolderId').value,
+        googleAppsScriptUrl: document.getElementById('googleAppsScriptUrl').value,
+        ourCompany: document.getElementById('ourCompany').value
+      };
+
+      // Collect projects routing mappings
+      const projectsData = {};
+      document.querySelectorAll('.project-entry-card').forEach(card => {
+        const name = card.querySelector('.proj-name-input').value.trim();
+        const sheet = card.querySelector('.proj-sheet-input').value.trim();
+        const folder = card.querySelector('.proj-folder-input').value.trim();
+        const script = card.querySelector('.proj-script-input').value.trim();
+        if (name) {
+          projectsData[name] = {
+            googleSheetId: sheet,
+            googleDriveFolderId: folder,
+            googleAppsScriptUrl: script
+          };
+        }
+      });
+
+      try {
+        const res = await fetch('/api/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+        
+        const projRes = await fetch('/api/projects', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(projectsData)
+        });
+        const projResult = await projRes.json();
+
+        if (result.success && projResult.success) {
+          logToTerminal('Configuration and project routing mappings saved successfully.', 'success');
+          verifyConfig();
+        } else {
+          logToTerminal('Failed to save config: ' + (result.message || projResult.error), 'error');
+        }
+      } catch (err) {
+        logToTerminal('Save error: ' + err.message, 'error');
+      }
+    });
+
+    // Projects Config Logic
+    const addProjectBtn = document.getElementById('add-project-btn');
+    const projectListContainer = document.getElementById('project-list-container');
+
+    function addProjectRow(name = '', sheet = '', folder = '', script = '') {
+      const card = document.createElement('div');
+      card.className = 'project-entry-card';
+      card.style.cssText = 'background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 6px; position: relative; margin-bottom: 8px;';
+      
+      card.innerHTML = `
+        <button type="button" class="delete-project-btn" style="position: absolute; top: 6px; right: 6px; background: transparent; border: none; color: var(--error); cursor: pointer; font-size: 0.85rem; padding: 0;">❌</button>
+        <input type="text" placeholder="Project Name" class="proj-name-input" value="${name}" style="padding: 6px 10px; font-size: 0.8rem; height: 30px; width: 90%; background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); border-radius: 6px; color: #fff;">
+        <input type="text" placeholder="Google Sheet ID" class="proj-sheet-input" value="${sheet}" style="padding: 6px 10px; font-size: 0.8rem; height: 30px; background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); border-radius: 6px; color: #fff;">
+        <input type="text" placeholder="Google Drive Folder ID" class="proj-folder-input" value="${folder}" style="padding: 6px 10px; font-size: 0.8rem; height: 30px; background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); border-radius: 6px; color: #fff;">
+        <input type="text" placeholder="Apps Script URL (Optional)" class="proj-script-input" value="${script}" style="padding: 6px 10px; font-size: 0.8rem; height: 30px; background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); border-radius: 6px; color: #fff;">
+      `;
+      
+      card.querySelector('.delete-project-btn').addEventListener('click', () => {
+        card.remove();
+      });
+      
+      projectListContainer.appendChild(card);
+    }
+
+    async function loadProjectsConfig() {
+      try {
+        const res = await fetch('/api/projects');
+        const projects = await res.json();
+        
+        projectListContainer.innerHTML = '';
+        Object.entries(projects).forEach(([name, projConfig]) => {
+          addProjectRow(name, projConfig.googleSheetId, projConfig.googleDriveFolderId, projConfig.googleAppsScriptUrl);
+        });
+      } catch (err) {
+        logToTerminal('Failed to load project configurations: ' + err.message, 'error');
+      }
+    }
+
+    if (addProjectBtn) {
+      addProjectBtn.addEventListener('click', () => addProjectRow());
+    }
+
+    // Terminal Logging
+    function logToTerminal(message, type = 'info') {
+      const line = document.createElement('div');
+      line.className = `terminal-line line-${type}`;
+      
+      const timeStr = new Date().toLocaleTimeString();
+      line.textContent = `[${timeStr}] ${message}`;
+      
+      terminal.appendChild(line);
+      terminal.scrollTop = terminal.scrollHeight;
+      logTime.textContent = 'Last log: ' + timeStr;
+    }
+
+    function clearTerminal() {
+      terminal.innerHTML = '';
+    }
+
+    // Open Sheet
+    viewSheetBtn.addEventListener('click', () => {
+      const sheetId = document.getElementById('googleSheetId').value;
+      if (sheetId) {
+        window.open(`https://docs.google.com/spreadsheets/d/${sheetId}/edit`, '_blank');
+      } else {
+        alert('Please enter a Google Sheet ID first.');
+      }
+    });
+
+    // File Drop Zone Handlers
+    dropZone.addEventListener('click', () => fileInput.click());
+
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('dragover');
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('dragover');
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      const files = e.dataTransfer.files;
+      if (files.length > 0) {
+        processFile(files[0]);
+      }
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      const files = e.target.files;
+      if (files.length > 0) {
+        processFile(files[0]);
+      }
+    });
+
+    // Stream Reader and processing
+    async function processFile(file) {
+      clearTerminal();
+      logToTerminal(`Initiating processing of ${file.name}...`, 'info');
+      
+      progressContainer.style.display = 'block';
+      progressBar.style.width = '10%';
+
+      const formData = new FormData();
+      formData.append('file', file);
+
+      try {
+        const response = await fetch('/api/process', {
+          method: 'POST',
+          body: formData
+        });
+
+        if (!response.ok) {
+          throw new Error(`Server returned ${response.status}: ${response.statusText}`);
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder('utf-8');
+        let buffer = '';
+
+        progressBar.style.width = '30%';
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop(); // keep partial line in buffer
+
+          for (const line of lines) {
+            if (!line.trim()) continue;
+            try {
+              const logObj = JSON.parse(line);
+              if (logObj.type === 'log') {
+                logToTerminal(logObj.message, logObj.status);
+                
+                // Update progress dynamically
+                if (logObj.message.includes('Calling OpenAI')) progressBar.style.width = '50%';
+                if (logObj.message.includes('Acquiring Google token')) progressBar.style.width = '70%';
+                if (logObj.message.includes('Uploading scan copy')) progressBar.style.width = '85%';
+                
+                // If final success
+                if (logObj.status === 'success' && logObj.data) {
+                  renderResults(logObj.data);
+                  progressBar.style.width = '100%';
+                  setTimeout(() => { progressContainer.style.display = 'none'; }, 2000);
+                }
+
+                // If duplicate warning
+                if (logObj.status === 'warning' && logObj.data && logObj.data.duplicate) {
+                  logToTerminal('Process completed: Record already exists in Sheet.', 'warning');
+                  progressBar.style.width = '100%';
+                  setTimeout(() => { progressContainer.style.display = 'none'; }, 2000);
+                  // Render a simple notification in fields
+                  fields.forEach(f => {
+                    document.getElementById(`res-${f}`).textContent = '-';
+                  });
+                  document.getElementById('res-reference_no').textContent = 'Duplicate - Letter Already Exists';
+                  document.getElementById('json-output').textContent = JSON.stringify({ error: "Letter already exists." }, null, 2);
+                }
+              }
+            } catch (e) {
+              // Not JSON line, print raw
+              logToTerminal(line, 'info');
+            }
+          }
+        }
+      } catch (err) {
+        logToTerminal(`Processing failed: ${err.message}`, 'error');
+        progressBar.style.width = '0%';
+        setTimeout(() => { progressContainer.style.display = 'none'; }, 2000);
+      }
+    }
+
+
+
+    // Render results in visual layout and JSON text area
+    function renderResults(data) {
+      document.getElementById('json-output').textContent = JSON.stringify(data, null, 2);
+      
+      fields.forEach(field => {
+        const el = document.getElementById(`res-${field}`);
+        if (!el) return;
+
+        let val = data[field];
+        if (val === undefined || val === null) {
+          el.textContent = '';
+          return;
+        }
+
+        if (field === 'status') {
+          const statusClass = val.toLowerCase() === 'closed' ? 'status-closed' : 'status-pending';
+          el.innerHTML = `<span class="badge-status ${statusClass}">${val}</span>`;
+        } else if (field === 'letter_scan_copy' && val.startsWith('http')) {
+          el.innerHTML = `<a href="${val}" target="_blank">View Uploaded Letter ↗</a>`;
+        } else {
+          el.textContent = val;
+        }
+      });
+    }
+
+    // Initialize Page
+    loadConfig();
+  </script>
+</body>
+</html>
