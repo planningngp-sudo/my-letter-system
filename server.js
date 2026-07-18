@@ -11,14 +11,14 @@ const CREDENTIALS_PATH = path.join(__dirname, 'credentials.json');
  */
 function readConfig() {
   const config = {
-    openAiApiKey: '',
-    googleEmail: '',
-    googlePrivateKey: '',
-    googleSheetId: '1SyNzz3C29XP4Hio1Cg0-tFoqojhoxw0DoFtrV0y7yTE',
-    googleDriveFolderId: '',
-    googleAppsScriptUrl: '',
-    ourCompany: 'AICPL',
-    port: 3000
+    openAiApiKey: process.env.OPENAI_API_KEY || '',
+    googleEmail: process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL || '',
+    googlePrivateKey: (process.env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY || '').replace(/\\n/g, '\n'),
+    googleSheetId: process.env.GOOGLE_SHEET_ID || '1SyNzz3C29XP4Hio1Cg0-tFoqojhoxw0DoFtrV0y7yTE',
+    googleDriveFolderId: process.env.GOOGLE_DRIVE_FOLDER_ID || '',
+    googleAppsScriptUrl: process.env.GOOGLE_APPS_SCRIPT_URL || '',
+    ourCompany: process.env.OUR_COMPANY || 'AICPL',
+    port: parseInt(process.env.PORT, 10) || 3000
   };
 
   if (fs.existsSync(CONFIG_PATH)) {
@@ -31,14 +31,14 @@ function readConfig() {
         if (val.startsWith('"') && val.endsWith('"')) val = val.slice(1, -1);
         if (val.startsWith("'") && val.endsWith("'")) val = val.slice(1, -1);
 
-        if (key === 'OPENAI_API_KEY') config.openAiApiKey = val;
-        else if (key === 'GOOGLE_SERVICE_ACCOUNT_EMAIL') config.googleEmail = val;
-        else if (key === 'GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY') config.googlePrivateKey = val.replace(/\\n/g, '\n');
-        else if (key === 'GOOGLE_SHEET_ID') config.googleSheetId = val;
-        else if (key === 'GOOGLE_DRIVE_FOLDER_ID') config.googleDriveFolderId = val;
-        else if (key === 'GOOGLE_APPS_SCRIPT_URL') config.googleAppsScriptUrl = val;
-        else if (key === 'OUR_COMPANY') config.ourCompany = val;
-        else if (key === 'PORT') config.port = parseInt(val, 10) || 3000;
+        if (key === 'OPENAI_API_KEY' && val) config.openAiApiKey = val;
+        else if (key === 'GOOGLE_SERVICE_ACCOUNT_EMAIL' && val) config.googleEmail = val;
+        else if (key === 'GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY' && val) config.googlePrivateKey = val.replace(/\\n/g, '\n');
+        else if (key === 'GOOGLE_SHEET_ID' && val) config.googleSheetId = val;
+        else if (key === 'GOOGLE_DRIVE_FOLDER_ID' && val) config.googleDriveFolderId = val;
+        else if (key === 'GOOGLE_APPS_SCRIPT_URL' && val) config.googleAppsScriptUrl = val;
+        else if (key === 'OUR_COMPANY' && val) config.ourCompany = val;
+        else if (key === 'PORT' && val) config.port = parseInt(val, 10) || config.port;
       }
     });
   }
